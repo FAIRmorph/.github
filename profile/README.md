@@ -1,20 +1,16 @@
 # FAIRmorph — Making ecological data FAIR shouldn't be this complicated.
 
-**FAIRmorph** is an open-source, local-first project helping ecological researchers and data stewards **combine, clean, describe and check research data**—making it easier for others to understand and reuse.
+**FAIRmorph** is open-source desktop software that guides ecological researchers from raw field data to documented, checked and reusable data packages. It runs locally and offline — no account, no telemetry.
 
-Our goal is a **guided, no-code desktop workflow** with ecology-specific questions, transparent scientific documentation, **versioned decisions** and **verifiable, repeatable processing**.
+Researchers answer plain questions about their data instead of writing scripts. Their answers become versioned decisions, every processing step stays verifiable, and the results are prepared in open standards: Frictionless Data Package, Darwin Core Archive, EML and GeoJSON.
 
-FAIRmorph aims to make the entire data preparation process easier, while supporting established standards such as Darwin Core and repositories such as PANGAEA.
-
-> **Prototype Fund (Germany) · Proof of concept — not production software.** The current prototype demonstrates the technical foundation. Complete guided workflows and general-purpose publishing remain under development.
-
-### Explore FAIRmorph
-
-**[Website](https://www.fairmorph.org/)** · **[Concept & scientific background](https://www.fairmorph.org/guide/overview/)** · **[Technical documentation](https://www.fairmorph.org/guide/installation/)**
+> **Proof of concept** for an application to Germany's Prototype Fund — a demonstrator, not yet ready for productive use. The Engine, a first desktop app and an independent real-data test are demonstrated; the guided questions are the core of the planned development. [Current status](https://www.fairmorph.org/#what-the-demonstrator-shows)
 
 ### Repositories
 
-- **[Engine](https://github.com/FAIRmorph/fairmorph-engine)** — Python processing, versioned definitions, review records and verified runs.
-- **[Workbench](https://github.com/FAIRmorph/fairmorph-workbench)** — local desktop application built with Tauri.
-- **[Validations](https://github.com/FAIRmorph/fairmorph-validations)** — reproducible validation with real ecological data.
-- **[Website](https://github.com/FAIRmorph/fairmorph.org)** — documentation portal source code.
+- **[Engine](https://github.com/FAIRmorph/fairmorph-engine)** — Python processing core: imports, declarative transformations, versioned decisions, verifiable RUNs. Usable on its own.
+- **[Workbench](https://github.com/FAIRmorph/fairmorph-workbench)** — desktop app (Svelte, Tauri) for Windows and Linux.
+- **[Validations](https://github.com/FAIRmorph/fairmorph-validations)** — independent, reproducible test with a public seal census.
+- **[Website](https://github.com/FAIRmorph/fairmorph.org)** — source of [fairmorph.org](https://www.fairmorph.org/).
+
+**[Website](https://www.fairmorph.org/)** · **[Prototype Fund application (DE)](https://www.fairmorph.org/guide/prototype-fund/)** · **[Contributing](https://github.com/FAIRmorph/.github/blob/main/CONTRIBUTING.md)**
