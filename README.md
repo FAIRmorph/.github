@@ -4,7 +4,7 @@
 
 Researchers answer plain questions about their data instead of writing scripts. Their answers become versioned decisions, every processing step stays verifiable, and the results are prepared in open standards: Frictionless Data Package, Darwin Core Archive, EML and GeoJSON.
 
-> **Proof of concept** for an application to Germany's Prototype Fund. The Engine, a first desktop app and an independent real-data test work today; the guided questions are the core of the planned development. [What works today](https://www.fairmorph.org/#what-works-today)
+> **Proof of concept** for an application to Germany's Prototype Fund — a demonstrator, not yet ready for productive use. The Engine, a first desktop app and an independent real-data test are demonstrated; the guided questions are the core of the planned development. [Current status](https://www.fairmorph.org/#what-the-demonstrator-shows)
 
 ### Repositories
 
