@@ -1,0 +1,30 @@
+name: FAIRmorph software metadata
+description: >-
+  Check that CITATION.cff, codemeta.json and the other generated metadata of a
+  FAIRmorph repository match their sources; with release-tag, also check that
+  the tag names the version and the changelog dates it. Run it in a job of its
+  own: it sets up its own Python.
+inputs:
+  release-tag:
+    description: Release tag to check, e.g. v0.1.0; empty on pull requests
+    required: false
+    default: ""
+  path:
+    description: Root folder of the checked-out repository
+    required: false
+    default: "."
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+    - name: Check software metadata
+      shell: bash
+      env:
+        RELEASE_TAG: ${{ inputs.release-tag }}
+        REPOSITORY_PATH: ${{ inputs.path }}
+      run: |
+        args=(--check)
+        if [ -n "$RELEASE_TAG" ]; then args=(--release "$RELEASE_TAG"); fi
+        python "$GITHUB_ACTION_PATH/../../scripts/software_metadata.py" "${args[@]}" "$REPOSITORY_PATH"
