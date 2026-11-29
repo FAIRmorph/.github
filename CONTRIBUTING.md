@@ -10,12 +10,14 @@ Thank you for your interest in FAIRmorph. The project is an early proof of conce
 
 ## Repositories
 
-| Repository | Contents | Licence |
-| --- | --- | --- |
-| [fairmorph-engine](https://github.com/FAIRmorph/fairmorph-engine) | Python processing core | MIT |
-| [fairmorph-workbench](https://github.com/FAIRmorph/fairmorph-workbench) | Desktop app (Svelte, Tauri, Rust) | MIT |
-| [fairmorph-validations](https://github.com/FAIRmorph/fairmorph-validations) | Reproducible real-data tests | Apache 2.0 |
-| [fairmorph.org](https://github.com/FAIRmorph/fairmorph.org) | Website and documentation portal | MIT |
+| Repository | Contents |
+| --- | --- |
+| [fairmorph-engine](https://github.com/FAIRmorph/fairmorph-engine) | Python processing core |
+| [fairmorph-workbench](https://github.com/FAIRmorph/fairmorph-workbench) | Desktop app (Svelte, Tauri, Rust) |
+| [fairmorph-validations](https://github.com/FAIRmorph/fairmorph-validations) | Reproducible real-data tests |
+| [fairmorph.org](https://github.com/FAIRmorph/fairmorph.org) | Website and documentation portal |
+
+All repositories are licensed under the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
 
 Each repository's README and installation guide describe the development setup and tests.
 
@@ -30,4 +32,4 @@ Each repository's README and installation guide describe the development setup a
 
 Code and documentation are written with AI assistance (Claude). Every change is reviewed and released by the maintainer. If you use AI tools for a contribution, you remain responsible for it and should mention it in your pull request.
 
-By contributing, you agree that your contribution is licensed under the licence of the repository and that you follow our [Code of Conduct](CODE_OF_CONDUCT.md).
+By contributing, you agree that your contribution is licensed under the Apache License 2.0 and that you follow our [Code of Conduct](CODE_OF_CONDUCT.md).
