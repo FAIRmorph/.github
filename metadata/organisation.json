@@ -1,0 +1,18 @@
+{
+  "homepage": "https://www.fairmorph.org",
+  "authors": [
+    {
+      "given-names": "Titus",
+      "family-names": "Keuler"
+    }
+  ],
+  "copyright-holder": {
+    "given-names": "Titus",
+    "family-names": "Keuler"
+  },
+  "contact": {
+    "name": "FAIRmorph",
+    "email": "contact@fairmorph.org",
+    "website": "https://www.fairmorph.org"
+  }
+}

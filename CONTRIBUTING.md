@@ -21,6 +21,16 @@ All repositories are licensed under the [Apache License 2.0](https://www.apache.
 
 Each repository's README and installation guide describe the development setup and tests.
 
+## Software metadata
+
+`CITATION.cff` and `codemeta.json` in the Engine, Workbench and Validations repositories are generated; please do not edit them. Change their sources instead: `pyproject.toml` or `package.json` (descriptive fields in `[tool.fairmorph.metadata]` or `"fairmorph": {"metadata": …}`), `CHANGELOG.md`, `NOTICE` and `ENGINE_REVISION`; authors and contact are kept for all repositories in [`metadata/organisation.json`](metadata/organisation.json). With this repository checked out next to the one you change, run
+
+```
+python ../.github/scripts/software_metadata.py .
+```
+
+and commit the generated files with your change. CI runs the same script with `--check`; release workflows run it with `--release <tag>`, which also requires the tag to name the version and the changelog to date it.
+
 ## Principles
 
 - **Scientific semantics are decided by people.** Field meanings, zero versus missing values and mappings are never inferred automatically.
