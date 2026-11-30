@@ -2,7 +2,7 @@
 
 FAIRmorph is developed by one maintainer with the help of an AI coding assistant (Claude, by Anthropic). This page says what the assistant does, what it does not do, and what that means for users and contributors.
 
-Until 28 November 2026, FAIRmorph was developed with the help of ChatGPT (OpenAI) instead; commits from that time carry no trailer. Code from that time was reworked where the specification required it; all of it is held to the same tests and checks as later code, and what they do not cover is stated in [chapter 9 of the specification](https://github.com/FAIRmorph/fairmorph-engine/blob/main/docs/spec/09-quality-and-evidence.md).
+Until 28 November 2026, FAIRmorph was developed with the help of ChatGPT (OpenAI) instead; commits from that time carry no trailer. Code from that time was reworked where the specification required it; all of it is held to the same tests and checks as later code, and what they do not cover is stated in [chapter 9 of the specification](https://github.com/FAIRmorph/fairmorph-specification/blob/main/spec/09-quality-and-evidence.md).
 
 ## The product contains no AI
 
@@ -25,7 +25,7 @@ The assistant has no GitHub account of its own. What it drafts for GitHub is wri
 
 ## No vibe coding
 
-Code is not accepted because it appears to work. The maintainer reads every change, understands it and can explain it, and changes to behaviour come with the tests that show what they do. What the tests cover and what they do not is stated in [chapter 9 of the specification](https://github.com/FAIRmorph/fairmorph-engine/blob/main/docs/spec/09-quality-and-evidence.md); the test runs of every pull request show their results on GitHub, with coverage where it is measured. Architecture is decided in the specification first – with context, rejected alternatives and consequences – and the code follows it. Claims about what FAIRmorph can do are backed by tests or a reproducible validation, not by the assistant's description. Where AI-drafted text describes data – such as the field descriptions in the CS-PHOC example rule file – this is stated in the record itself, together with the date of the maintainer's review.
+Code is not accepted because it appears to work. The maintainer reads every change, understands it and can explain it, and changes to behaviour come with the tests that show what they do. What the tests cover and what they do not is stated in [chapter 9 of the specification](https://github.com/FAIRmorph/fairmorph-specification/blob/main/spec/09-quality-and-evidence.md); the test runs of every pull request show their results on GitHub, with coverage where it is measured. Architecture is decided in the specification first – with context, rejected alternatives and consequences – and the code follows it. Claims about what FAIRmorph can do are backed by tests or a reproducible validation, not by the assistant's description. Where AI-drafted text describes data – such as the field descriptions in the CS-PHOC example rule file – this is stated in the record itself, together with the date of the maintainer's review.
 
 ## Data
 
