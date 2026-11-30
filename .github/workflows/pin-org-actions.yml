@@ -1,0 +1,86 @@
+name: Follow FAIRmorph/.github
+
+# Reusable: a repository calls it when FAIRmorph/.github changed one of the actions,
+# reusable workflows or the metadata generator it uses. It points every reference to
+# FAIRmorph/.github in the repository's workflows at the new commit, regenerates the
+# software metadata with the generator of that commit, and opens a pull request of the
+# automation app. The automatic merge rules let it merge when every required check passes.
+on:
+  workflow_call:
+    inputs:
+      revision:
+        description: The commit of FAIRmorph/.github to follow
+        type: string
+        required: true
+      generated-files:
+        description: Files the metadata generator writes in this repository, separated by spaces; empty when it has none
+        type: string
+        required: false
+        default: ""
+    secrets:
+      AUTOMATION_APP_ID:
+        required: true
+      AUTOMATION_APP_PRIVATE_KEY:
+        required: true
+
+permissions: {}
+
+jobs:
+  update:
+    name: Follow FAIRmorph/.github
+    runs-on: ubuntu-latest
+    steps:
+      - name: Token of the automation app for this repository
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.AUTOMATION_APP_ID }}
+          private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-workflows: write
+
+      - name: Checkout this repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ steps.app.outputs.token }}
+
+      - name: Checkout FAIRmorph/.github at the new commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: FAIRmorph/.github
+          ref: ${{ inputs.revision }}
+          path: .fairmorph-github
+          persist-credentials: false
+
+      - name: Point the references to FAIRmorph/.github at the new commit
+        env:
+          REVISION: ${{ inputs.revision }}
+        run: |
+          sed -E -i "s#(uses: FAIRmorph/\.github/[A-Za-z0-9._/-]+)@([0-9a-f]{40}|main)#\1@${REVISION}#" .github/workflows/*.y*ml
+          git diff --stat
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: inputs.generated-files != ''
+        with:
+          python-version: "3.11"
+
+      - name: Regenerate the software metadata with the generator of the new commit
+        if: inputs.generated-files != ''
+        run: python .fairmorph-github/scripts/software_metadata.py .
+
+      - name: Open the pull request
+        uses: ./.fairmorph-github/actions/open-update-pr
+        with:
+          token: ${{ steps.app.outputs.token }}
+          app-slug: ${{ steps.app.outputs.app-slug }}
+          branch-prefix: automation/org-github-
+          revision: ${{ inputs.revision }}
+          paths: .github/workflows ${{ inputs.generated-files }}
+          title: Follow FAIRmorph/.github ${{ inputs.revision }}
+          body: |
+            Automated update by the FAIRmorph automation app.
+
+            FAIRmorph/.github changed an action, a reusable workflow or the software metadata generator at [`${{ inputs.revision }}`](https://github.com/FAIRmorph/.github/commit/${{ inputs.revision }}). This pull request points every reference to FAIRmorph/.github in the workflows of this repository at that commit and regenerates the software metadata with it. It changes nothing else.
+
+            It merges automatically when every required check passes. A change to any other file switches the automatic merge off; then the maintainer decides.

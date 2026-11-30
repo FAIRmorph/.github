@@ -1,0 +1,51 @@
+name: FAIRmorph dispatch
+description: >-
+  Tell other FAIRmorph repositories that a commit on main changed something they
+  follow (repository_dispatch with the commit as revision). Uses the token of the
+  FAIRmorph automation app, so the workflows it starts can open pull requests.
+inputs:
+  app-id:
+    description: ID of the FAIRmorph automation app
+    required: true
+  private-key:
+    description: Private key of the FAIRmorph automation app
+    required: true
+  repositories:
+    description: Target repositories in the FAIRmorph organisation, comma-separated
+    required: true
+  event-type:
+    description: engine-updated, example-updated or github-updated
+    required: true
+  revision:
+    description: The commit the targets should follow
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Token of the automation app for the target repositories
+      id: app
+      uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+      with:
+        app-id: ${{ inputs.app-id }}
+        private-key: ${{ inputs.private-key }}
+        owner: FAIRmorph
+        repositories: ${{ inputs.repositories }}
+        # repository_dispatch needs contents: write; nothing else.
+        permission-contents: write
+    - name: Send the dispatch
+      shell: bash
+      env:
+        GH_TOKEN: ${{ steps.app.outputs.token }}
+        REPOSITORIES: ${{ inputs.repositories }}
+        EVENT_TYPE: ${{ inputs.event-type }}
+        REVISION: ${{ inputs.revision }}
+      run: |
+        set -euo pipefail
+        IFS=',' read -ra targets <<< "$REPOSITORIES"
+        for target in "${targets[@]}"; do
+          target="$(echo "$target" | xargs)"
+          gh api "repos/FAIRmorph/$target/dispatches" \
+            -f event_type="$EVENT_TYPE" -f "client_payload[revision]=$REVISION" \
+            -f "client_payload[source]=$GITHUB_REPOSITORY"
+          echo "Sent $EVENT_TYPE ($REVISION) to $target"
+        done

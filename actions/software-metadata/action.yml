@@ -13,6 +13,10 @@ inputs:
     description: Root folder of the checked-out repository
     required: false
     default: "."
+  write:
+    description: "'true' writes the generated files instead of checking them (for the automation app)"
+    required: false
+    default: "false"
 runs:
   using: composite
   steps:
@@ -24,7 +28,9 @@ runs:
       env:
         RELEASE_TAG: ${{ inputs.release-tag }}
         REPOSITORY_PATH: ${{ inputs.path }}
+        WRITE: ${{ inputs.write }}
       run: |
         args=(--check)
         if [ -n "$RELEASE_TAG" ]; then args=(--release "$RELEASE_TAG"); fi
+        if [ "$WRITE" = "true" ]; then args=(); fi
         python "$GITHUB_ACTION_PATH/../../scripts/software_metadata.py" "${args[@]}" "$REPOSITORY_PATH"

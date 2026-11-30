@@ -1,0 +1,132 @@
+name: Automatic merge under fixed rules
+
+# Reusable: the repositories call it on their pull requests. It switches on GitHub's
+# automatic merge only for two kinds of pull requests; GitHub then merges when every
+# required check passes. Everything else is merged by the maintainer.
+#
+# 1. Pull requests of the FAIRmorph automation app, when every commit comes from the
+#    app and every changed file matches the caller's allowlist. In workflow files only
+#    the references to FAIRmorph/.github may change. Anything else switches the
+#    automatic merge off again.
+# 2. Dependabot updates of patch and minor versions (the Dependabot configuration
+#    waits three days after a release). Major versions wait for the maintainer.
+on:
+  workflow_call:
+    inputs:
+      allowed-files:
+        description: Regular expressions, one per line, for the files an update of the automation app may change
+        type: string
+        required: true
+    secrets:
+      AUTOMATION_APP_ID:
+        required: true
+      AUTOMATION_APP_PRIVATE_KEY:
+        required: true
+
+permissions: {}
+
+jobs:
+  decide:
+    name: Automatic merge rules
+    if: >-
+      github.event_name == 'pull_request' &&
+      (github.event.pull_request.user.type == 'Bot')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Token of the automation app for this repository
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          app-id: ${{ secrets.AUTOMATION_APP_ID }}
+          private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Dependabot update type
+        id: dependabot
+        if: github.event.pull_request.user.login == 'dependabot[bot]'
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+        with:
+          github-token: ${{ steps.app.outputs.token }}
+
+      - name: Apply the rules
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          UPDATE_TYPE: ${{ steps.dependabot.outputs.update-type }}
+          ALLOWED_FILES: ${{ inputs.allowed-files }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          summary() { echo "$1" | tee -a "$GITHUB_STEP_SUMMARY"; }
+          if [ "$AUTHOR" = "dependabot[bot]" ]; then
+            others="$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/commits" --jq '.[] | select(.author.login != "dependabot[bot]") | .sha')"
+            if [ -n "$others" ]; then
+              gh pr merge --disable-auto "$PR_URL" || true
+              summary "Dependabot pull request with commits by others: automatic merge off; the maintainer decides."
+              exit 1
+            fi
+            case "$UPDATE_TYPE" in
+              version-update:semver-patch|version-update:semver-minor)
+                gh pr merge --auto --squash "$PR_URL"
+                summary "Dependabot $UPDATE_TYPE: automatic merge on; GitHub merges when every required check passes." ;;
+              *)
+                summary "Dependabot ${UPDATE_TYPE:-update of unknown type}: waits for the maintainer." ;;
+            esac
+            exit 0
+          fi
+          if [ "$AUTHOR" != "${APP_SLUG}[bot]" ]; then
+            summary "Pull request of $AUTHOR: no automatic merge."
+            exit 0
+          fi
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files" > "$RUNNER_TEMP/files.json"
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/commits" > "$RUNNER_TEMP/commits.json"
+          if python3 - "$RUNNER_TEMP/files.json" "$RUNNER_TEMP/commits.json" <<'PY'
+          import json, os, re, sys
+
+          def pages(path):
+              # gh api --paginate concatenates the JSON arrays of all pages
+              text = open(path, encoding="utf-8").read()
+              items, decoder, index = [], json.JSONDecoder(), 0
+              while index < len(text):
+                  while index < len(text) and text[index].isspace():
+                      index += 1
+                  if index == len(text):
+                      break
+                  value, index = decoder.raw_decode(text, index)
+                  items.extend(value)
+              return items
+
+          files, commits = pages(sys.argv[1]), pages(sys.argv[2])
+          bot = os.environ["APP_SLUG"] + "[bot]"
+          allowed = [re.compile(p.strip()) for p in os.environ["ALLOWED_FILES"].splitlines() if p.strip()]
+          workflow_line = re.compile(r"^\s*(- )?uses: FAIRmorph/\.github/[\w./-]+@([0-9a-f]{40}|main)(\s+#.*)?\s*$")
+          problems = []
+          for commit in commits:
+              login = (commit.get("author") or {}).get("login")
+              if login != bot:
+                  problems.append(f"commit {commit['sha'][:7]} is by {login}, not by {bot}")
+          for item in files:
+              name = item["filename"]
+              if not any(p.search(name) for p in allowed):
+                  problems.append(f"{name} is not on the allowlist")
+              elif name.startswith(".github/workflows/"):
+                  for line in (item.get("patch") or "").splitlines():
+                      if line[:1] in "+-" and not line.startswith(("+++", "---")):
+                          if not workflow_line.match(line[1:]):
+                              problems.append(f"{name}: changes more than a FAIRmorph/.github reference: {line[:80]}")
+          for problem in problems:
+              print(problem)
+          sys.exit(1 if problems else 0)
+          PY
+          then
+            gh pr merge --auto --squash "$PR_URL"
+            summary "Update of the automation app within the allowlist: automatic merge on; GitHub merges when every required check passes."
+          else
+            gh pr merge --disable-auto "$PR_URL" || true
+            summary "Update of the automation app outside the rules: automatic merge off; the maintainer decides."
+            exit 1
+          fi

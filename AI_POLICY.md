@@ -20,12 +20,22 @@ The assistant has no GitHub account of its own. What it drafts for GitHub is wri
 ## What the assistant does not do
 
 - It does not decide scientific meaning: field meanings, the meaning of zero and of missing values, and mappings to standards are decided by the maintainer or, in use, by the person who confirms them.
-- It does not merge to `main`, create releases or tags, or change repository settings, secrets or branch rules.
+- It does not merge to `main` on its own. After the maintainer has reviewed and released a change, it may switch on GitHub's automatic merge for that pull request; GitHub then merges when every required check passes.
+- It does not create releases or tags, or change repository settings, secrets or branch rules.
 - It does not publish anything on its own.
 
 ## No vibe coding
 
-Code is not accepted because it appears to work. The maintainer reads every change, understands it and can explain it, and changes to behaviour come with the tests that show what they do. What the tests cover and what they do not is stated in [chapter 9 of the specification](https://github.com/FAIRmorph/fairmorph-specification/blob/main/spec/09-quality-and-evidence.md); the test runs of every pull request show their results on GitHub, with coverage where it is measured. Architecture is decided in the specification first – with context, rejected alternatives and consequences – and the code follows it. Claims about what FAIRmorph can do are backed by tests or a reproducible validation, not by the assistant's description. Where AI-drafted text describes data – such as the field descriptions in the CS-PHOC example rule file – this is stated in the record itself, together with the date of the maintainer's review.
+Code is not accepted because it appears to work. The maintainer reads every change that the assistant or a person proposes, understands it and can explain it, and changes to behaviour come with the tests that show what they do. What the tests cover and what they do not is stated in [chapter 9 of the specification](https://github.com/FAIRmorph/fairmorph-specification/blob/main/spec/09-quality-and-evidence.md); the test runs of every pull request show their results on GitHub, with coverage where it is measured. Architecture is decided in the specification first – with context, rejected alternatives and consequences – and the code follows it. Claims about what FAIRmorph can do are backed by tests or a reproducible validation, not by the assistant's description. Where AI-drafted text describes data – such as the field descriptions in the CS-PHOC example rule file – this is stated in the record itself, together with the date of the maintainer's review.
+
+## Automated updates
+
+Two kinds of pull requests merge without the maintainer reading them, under fixed rules that a [workflow](https://github.com/FAIRmorph/.github/blob/main/.github/workflows/automerge.yml) checks on every pull request:
+
+- **Follow-up updates by the FAIRmorph automation app.** When the maintainer has merged a change to the Engine, to the example in Validations or to the shared workflows in this repository, the app opens pull requests in the repositories that depend on it: the pinned Engine commit (`ENGINE_REVISION`), the copy of the example, or the reference to this repository, each together with the files generated from it. The change itself was reviewed and released in its own repository; the follow-up only moves the reference. Every commit must come from the app and every changed file must be on the repository's list; anything else switches the automatic merge off.
+- **Dependabot updates of patch and minor versions**, at the earliest three days after their release. As in most projects, the maintainer does not read the code of these third-party releases; the waiting period and the required checks are the safeguard. Major versions wait for the maintainer.
+
+Both merge only when every required check of the repository passes – for the Workbench, including the run of the bundled Engine through the example. They save manual merges of changes that need no human decision; every other change reaches `main` only after the maintainer has released it. The assistant drafts and maintains these rules; it does not merge.
 
 ## Data
 
