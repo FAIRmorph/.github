@@ -4,8 +4,9 @@
 Sources, edited by people:
 
 - ``pyproject.toml`` or ``package.json``: name, version, description, licence,
-  keywords, URLs, authors and runtime dependencies; descriptive fields without a
-  place in the manifest go into ``[tool.fairmorph.metadata]`` (pyproject.toml) or
+  keywords, URLs, authors, runtime dependencies and, in pyproject.toml, the
+  operating systems (``Operating System ::`` classifiers); descriptive fields
+  without a place in the manifest go into ``[tool.fairmorph.metadata]`` (pyproject.toml) or
   ``"fairmorph": {"metadata": {...}}`` (package.json)
 - ``CHANGELOG.md``: the release date of the current version
   (``## 0.1.0 – 2026-11-29``; ``Unreleased`` means no release date)
@@ -73,6 +74,15 @@ EXTRA_KEYS = {
 }
 
 
+# Operating system classifiers (pyproject.toml) and their CodeMeta names, in
+# the order CodeMeta lists them.
+OPERATING_SYSTEMS = (
+    ("Operating System :: POSIX :: Linux", "Linux"),
+    ("Operating System :: Microsoft :: Windows", "Windows"),
+    ("Operating System :: MacOS", "macOS"),
+)
+
+
 class MetadataError(Exception):
     """A source is missing, malformed or contradicts another source."""
 
@@ -95,6 +105,7 @@ class Facts:
     contact: dict
     requirements: list[str]
     runtime_platforms: list[str]
+    operating_systems: list[str]
     release_date: str | None
     engine_revision: str | None
     extra: dict = field(default_factory=dict)
@@ -130,6 +141,21 @@ def spdx(licence) -> str:
     return licence
 
 
+def operating_systems(classifiers: list[str]) -> list[str]:
+    """CodeMeta names for the ``Operating System ::`` classifiers."""
+    found = set()
+    for classifier in classifiers:
+        if not classifier.startswith("Operating System ::"):
+            continue
+        if classifier == "Operating System :: OS Independent":
+            continue
+        names = [name for prefix, name in OPERATING_SYSTEMS if classifier.startswith(prefix)]
+        if not names:
+            raise MetadataError(f"no CodeMeta name for the classifier {classifier!r}")
+        found.add(names[0])
+    return [name for _, name in OPERATING_SYSTEMS if name in found]
+
+
 def load_organisation() -> dict:
     return json.loads(ORGANISATION.read_text(encoding="utf-8"))
 
@@ -161,6 +187,7 @@ def read_manifest(root: Path) -> dict:
             "authors": [author.get("name") for author in project.get("authors", [])],
             "requirements": list(project.get("dependencies", [])),
             "runtime": runtime,
+            "systems": operating_systems(project.get("classifiers", [])),
             "extra": data.get("tool", {}).get("fairmorph", {}).get("metadata", {}),
         }
     if package.exists():
@@ -191,6 +218,7 @@ def read_manifest(root: Path) -> dict:
             "authors": authors,
             "requirements": [],
             "runtime": [],
+            "systems": [],
             "extra": data.get("fairmorph", {}).get("metadata", {}),
         }
     raise MetadataError("found neither pyproject.toml nor package.json")
@@ -239,6 +267,13 @@ def collect(root: Path, organisation: dict) -> Facts:
         if not re.fullmatch(r"[0-9a-f]{40}", engine_revision):
             raise MetadataError("ENGINE_REVISION must hold one full commit hash")
 
+    if manifest["systems"] and "operating-systems" in extra:
+        raise MetadataError(
+            f"{source} names the operating systems in its classifiers; "
+            "remove operating-systems from its metadata table"
+        )
+    systems = manifest["systems"] or list(extra.get("operating-systems", []))
+
     status = extra.get("development-status")
     if status is not None and status not in REPOSTATUS:
         raise MetadataError(f"development-status must be one of {sorted(REPOSTATUS)}")
@@ -260,6 +295,7 @@ def collect(root: Path, organisation: dict) -> Facts:
         contact=organisation["contact"],
         requirements=manifest["requirements"],
         runtime_platforms=[*manifest["runtime"], *extra.get("runtime-platforms", [])],
+        operating_systems=systems,
         release_date=release_date,
         engine_revision=engine_revision,
         extra=extra,
@@ -364,8 +400,8 @@ def codemeta_json(facts: Facts) -> str:
         data["programmingLanguage"] = list(extra["programming-languages"])
     if facts.runtime_platforms:
         data["runtimePlatform"] = facts.runtime_platforms
-    if extra.get("operating-systems"):
-        data["operatingSystem"] = list(extra["operating-systems"])
+    if facts.operating_systems:
+        data["operatingSystem"] = facts.operating_systems
     requirements = list(facts.requirements)
     if facts.engine_revision:
         requirements.append(

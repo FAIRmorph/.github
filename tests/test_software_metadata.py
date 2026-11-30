@@ -22,6 +22,12 @@ license = "Apache-2.0"
 authors = [{ name = "Titus Keuler" }]
 keywords = ["one", "two"]
 dependencies = ["typer>=0.12.0"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+]
 
 [project.urls]
 Repository = "https://github.com/FAIRmorph/example-tool"
@@ -127,6 +133,23 @@ class PythonRepository(unittest.TestCase):
         )
         self.assertEqual(run("--release", "v1.2.1", str(self.root))[0], 1)
         self.assertEqual(run("--release", "v1.2.0", str(self.root))[0], 0)
+
+    def test_operating_systems_come_from_the_classifiers(self):
+        run(str(self.root))
+        codemeta = json.loads((self.root / "codemeta.json").read_text(encoding="utf-8"))
+        self.assertEqual(codemeta["operatingSystem"], ["Linux", "Windows", "macOS"])
+
+    def test_operating_systems_have_one_source(self):
+        text = PYPROJECT + 'operating-systems = ["Linux"]\n'
+        (self.root / "pyproject.toml").write_text(text, encoding="utf-8")
+        code, output = run(str(self.root))
+        self.assertEqual(code, 1)
+        self.assertIn("operating-systems", output)
+
+    def test_unknown_operating_system_classifier_fails(self):
+        text = PYPROJECT.replace("Operating System :: MacOS", "Operating System :: Android")
+        (self.root / "pyproject.toml").write_text(text, encoding="utf-8")
+        self.assertEqual(run(str(self.root))[0], 1)
 
     def test_authors_must_match_the_organisation(self):
         text = PYPROJECT.replace("Titus Keuler", "Someone Else")
