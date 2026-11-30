@@ -3,12 +3,14 @@
   "authors": [
     {
       "given-names": "Titus",
-      "family-names": "Keuler"
+      "family-names": "Keuler",
+      "orcid": "0009-0002-1513-3423"
     }
   ],
   "copyright-holder": {
     "given-names": "Titus",
-    "family-names": "Keuler"
+    "family-names": "Keuler",
+    "orcid": "0009-0002-1513-3423"
   },
   "contact": {
     "name": "FAIRmorph",
