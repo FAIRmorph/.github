@@ -44,3 +44,41 @@ jobs:
           for result in $RESULTS; do
             [ "$result" = "success" ] || exit 1
           done
+
+  notify:
+    # After a push to main that passed: tell the repositories that use the actions, the
+    # reusable workflows or the generator, so the automation app opens a pull request
+    # there that follows this commit. Changes to texts such as AI_POLICY.md send nothing.
+    # Started by hand (workflow_dispatch), it always sends: the first run pins every
+    # reference to FAIRmorph/.github in the other repositories by commit.
+    name: Notify the repositories that follow this one
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    needs: [required]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Did a followed file change?
+        id: changed
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "followed=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -qE '^(actions/|scripts/|metadata/|\.github/workflows/(automerge|pin-org-actions)\.yml$)'; then
+            echo "followed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "followed=false" >> "$GITHUB_OUTPUT"
+            echo "No action, reusable workflow, generator or metadata changed; nothing to send." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Send github-updated
+        if: steps.changed.outputs.followed == 'true'
+        uses: ./actions/dispatch
+        with:
+          app-id: ${{ secrets.AUTOMATION_APP_ID }}
+          private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
+          repositories: fairmorph-engine,fairmorph-workbench,fairmorph-validations,fairmorph-specification
+          event-type: github-updated
+          revision: ${{ github.sha }}

@@ -1,0 +1,73 @@
+name: FAIRmorph update pull request
+description: >-
+  Commit the listed paths as the FAIRmorph automation app on a new branch
+  <branch-prefix><revision>, open a pull request and close older open pull
+  requests of the same kind. Does nothing when the listed paths did not change.
+  Never force-pushes: every update gets a branch of its own.
+inputs:
+  token:
+    description: Token of the FAIRmorph automation app for this repository
+    required: true
+  app-slug:
+    description: Slug of the automation app (output of create-github-app-token)
+    required: true
+  branch-prefix:
+    description: Branch name before the short revision, e.g. automation/engine-pin-
+    required: true
+  revision:
+    description: The commit this update follows
+    required: true
+  paths:
+    description: Paths to commit, separated by spaces
+    required: true
+  title:
+    description: Title of the commit and the pull request
+    required: true
+  body:
+    description: Body of the pull request (Markdown)
+    required: true
+outputs:
+  url:
+    description: URL of the new pull request, empty when nothing changed
+    value: ${{ steps.pr.outputs.url }}
+runs:
+  using: composite
+  steps:
+    - name: Open the pull request
+      id: pr
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        APP_SLUG: ${{ inputs.app-slug }}
+        PREFIX: ${{ inputs.branch-prefix }}
+        REVISION: ${{ inputs.revision }}
+        PATHS: ${{ inputs.paths }}
+        TITLE: ${{ inputs.title }}
+        BODY: ${{ inputs.body }}
+      run: |
+        set -euo pipefail
+        read -ra paths <<< "$PATHS"
+        git add -- "${paths[@]}"
+        if git diff --cached --quiet; then
+          echo "Nothing changed; no pull request."
+          echo "url=" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        bot="${APP_SLUG}[bot]"
+        bot_id="$(gh api "users/${bot}" --jq .id)"
+        git config user.name "$bot"
+        git config user.email "${bot_id}+${bot}@users.noreply.github.com"
+        branch="${PREFIX}${REVISION:0:7}"
+        git switch -c "$branch"
+        git commit -q -m "$TITLE"
+        git push -q origin "$branch"
+        printf '%s\n' "$BODY" > "$RUNNER_TEMP/update-pr-body.md"
+        url="$(gh pr create --base main --head "$branch" --title "$TITLE" --body-file "$RUNNER_TEMP/update-pr-body.md")"
+        echo "url=$url" >> "$GITHUB_OUTPUT"
+        echo "Opened $url"
+        # Close older open pull requests of the same kind; this one supersedes them.
+        gh pr list --state open --author "app/${APP_SLUG}" --json number,headRefName \
+          --jq ".[] | select(.headRefName | startswith(\"${PREFIX}\")) | select(.headRefName != \"${branch}\") | .number" |
+        while read -r older; do
+          gh pr close "$older" --delete-branch --comment "Superseded by $url."
+        done

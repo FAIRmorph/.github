@@ -1,0 +1,17 @@
+name: Automation
+
+# Dependabot updates of this repository merge automatically under the rules of
+# automerge.yml: patch and minor versions when every required check passes.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  automatic-merge:
+    uses: ./.github/workflows/automerge.yml
+    with:
+      allowed-files: |
+        ^$
+    secrets: inherit
