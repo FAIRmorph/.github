@@ -40,6 +40,6 @@ and commit the generated files with your change. CI runs the same script with `-
 
 ## How FAIRmorph is developed
 
-Code and documentation are written with AI assistance (Claude). Every change is reviewed and released by the maintainer. If you use AI tools for a contribution, you remain responsible for it and should mention it in your pull request.
+Code and documentation are written with AI assistance (Claude). Every change is reviewed and released by the maintainer. If you use AI tools for a contribution, you remain responsible for it and should mention it in your pull request. Details are in the [AI policy](AI_POLICY.md).
 
 By contributing, you agree that your contribution is licensed under the Apache License 2.0 and that you follow our [Code of Conduct](CODE_OF_CONDUCT.md).
