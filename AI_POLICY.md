@@ -13,7 +13,7 @@ The Engine and the Workbench contain no AI model, call no AI service and send no
 - prepares pull requests on branches;
 - drafts pull request descriptions, issues and comments on them.
 
-The assistant has no GitHub account of its own. What it drafts for GitHub is written in the maintainer's voice and posted from the maintainer's account, on the maintainer's instruction and after the maintainer has confirmed the facts it states. Commits it contributed to carry the trailer `Co-Authored-By: Claude`; in this project that is most commits.
+The assistant has no GitHub account of its own. What it drafts for GitHub is written in the maintainer's voice and posted from the maintainer's account, on the maintainer's instruction and after the maintainer has confirmed the facts it states. Issues and comments drafted this way end with the note *Drafted with Claude, checked and posted by me.* Commits it contributed to carry the trailer `Co-Authored-By: Claude`; in this project that is most commits.
 
 ## What the assistant does not do
 
