@@ -2,6 +2,8 @@
 
 FAIRmorph is developed by one maintainer with the help of an AI coding assistant (Claude, by Anthropic). This page says what the assistant does, what it does not do, and what that means for users and contributors.
 
+Until 28 November 2026, FAIRmorph was developed with the help of ChatGPT (OpenAI) instead; commits from that time carry no trailer. Code from that time was reworked where the specification required it; all of it is held to the same tests and checks as later code, and what they do not cover is stated in [chapter 9 of the specification](https://github.com/FAIRmorph/fairmorph-engine/blob/main/docs/spec/09-quality-and-evidence.md).
+
 ## The product contains no AI
 
 The Engine and the Workbench contain no AI model, call no AI service and send no data anywhere. FAIRmorph never interprets research data automatically: the meaning of a field – what a zero means, what an empty cell means, which unit a value has – is always stated and confirmed by a person, and every value FAIRmorph changes is recorded in the audit with its source location.
@@ -13,7 +15,7 @@ The Engine and the Workbench contain no AI model, call no AI service and send no
 - prepares pull requests on branches;
 - drafts pull request descriptions, issues and comments on them.
 
-The assistant has no GitHub account of its own. What it drafts for GitHub is written in the maintainer's voice and posted from the maintainer's account, on the maintainer's instruction and after the maintainer has confirmed the facts it states. Issues and comments drafted this way end with the note *Drafted with Claude, checked and posted by me.* Commits it contributed to carry the trailer `Co-Authored-By: Claude`; in this project that is most commits.
+The assistant has no GitHub account of its own. What it drafts for GitHub is written in the maintainer's voice and posted from the maintainer's account, on the maintainer's instruction and after the maintainer has confirmed the facts it states. Issues and comments drafted this way end with the note *Drafted with Claude, checked and posted by me.* Commits it contributed to carry the trailer `Co-Authored-By: Claude`; in this project that is most commits. GitHub therefore lists Claude among the contributors of the repositories; this does not mean that the assistant has access to them.
 
 ## What the assistant does not do
 
@@ -23,7 +25,7 @@ The assistant has no GitHub account of its own. What it drafts for GitHub is wri
 
 ## No vibe coding
 
-Code is not accepted because it appears to work. The maintainer reads every change, understands it and can explain it, and every change comes with the tests that show what it does. Architecture is decided in the specification first – with context, rejected alternatives and consequences – and the code follows it. Claims about what FAIRmorph can do are backed by tests or a reproducible validation, not by the assistant's description. Where AI-drafted text describes data – such as the field descriptions in the CS-PHOC example rule file – this is stated in the record itself, together with the date of the maintainer's review.
+Code is not accepted because it appears to work. The maintainer reads every change, understands it and can explain it, and changes to behaviour come with the tests that show what they do. What the tests cover and what they do not is stated in [chapter 9 of the specification](https://github.com/FAIRmorph/fairmorph-engine/blob/main/docs/spec/09-quality-and-evidence.md); the test runs of every pull request show their results on GitHub, with coverage where it is measured. Architecture is decided in the specification first – with context, rejected alternatives and consequences – and the code follows it. Claims about what FAIRmorph can do are backed by tests or a reproducible validation, not by the assistant's description. Where AI-drafted text describes data – such as the field descriptions in the CS-PHOC example rule file – this is stated in the record itself, together with the date of the maintainer's review.
 
 ## Data
 
