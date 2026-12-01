@@ -8,9 +8,6 @@ Researchers answer plain questions about their data instead of writing scripts. 
 
 ### Repositories
 
-- **[Engine](https://github.com/FAIRmorph/fairmorph-engine)** — Python processing core: imports, declarative transformations, versioned decisions, verifiable RUNs. Usable on its own.
-- **[Workbench](https://github.com/FAIRmorph/fairmorph-workbench)** — desktop app (Svelte, Tauri) for Windows and Linux.
-- **[Validations](https://github.com/FAIRmorph/fairmorph-validations)** — independent, reproducible test with a public seal census.
-- **[Website](https://github.com/FAIRmorph/fairmorph.org)** — source of [fairmorph.org](https://www.fairmorph.org/).
+[Engine](https://github.com/FAIRmorph/fairmorph-engine) · [Workbench](https://github.com/FAIRmorph/fairmorph-workbench) · [Validations](https://github.com/FAIRmorph/fairmorph-validations) · [Specification](https://github.com/FAIRmorph/fairmorph-specification) · [Website](https://github.com/FAIRmorph/fairmorph.org) — [how they fit together](https://www.fairmorph.org/guide/overview/#how-the-parts-fit-together)
 
 **[Website](https://www.fairmorph.org/)** · **[Prototype Fund application (DE)](https://www.fairmorph.org/guide/prototype-fund/)** · **[Contributing](https://github.com/FAIRmorph/.github/blob/main/CONTRIBUTING.md)**
