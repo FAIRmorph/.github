@@ -10,6 +10,7 @@ permissions: {}
 
 jobs:
   automatic-merge:
+    name: Automatic merge
     uses: ./.github/workflows/automerge.yml
     with:
       allowed-files: |

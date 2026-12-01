@@ -1,4 +1,4 @@
-name: Automatic merge under fixed rules
+name: Automatic merge (reusable)
 
 # Reusable: the repositories call it on their pull requests. It switches on GitHub's
 # automatic merge only for two kinds of pull requests; GitHub then merges when every

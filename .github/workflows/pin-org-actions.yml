@@ -1,4 +1,4 @@
-name: Follow FAIRmorph/.github
+name: Follow FAIRmorph/.github (reusable)
 
 # Reusable: a repository calls it when FAIRmorph/.github changed one of the actions,
 # reusable workflows or the metadata generator it uses. It points every reference to
@@ -27,7 +27,7 @@ permissions: {}
 
 jobs:
   update:
-    name: Follow FAIRmorph/.github
+    name: Open the update pull request
     runs-on: ubuntu-latest
     steps:
       - name: Token of the automation app for this repository
