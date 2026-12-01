@@ -4,9 +4,15 @@ description: >-
   follow (repository_dispatch with the commit as revision). Uses the token of the
   FAIRmorph automation app, so the workflows it starts can open pull requests.
 inputs:
+  client-id:
+    description: Client ID of the FAIRmorph automation app
+    required: false
   app-id:
-    description: ID of the FAIRmorph automation app
-    required: true
+    description: >-
+      Deprecated: use client-id. Accepted only until every caller passes client-id;
+      the value is used as client-id.
+    required: false
+    deprecationMessage: Use client-id instead.
   private-key:
     description: Private key of the FAIRmorph automation app
     required: true
@@ -26,7 +32,7 @@ runs:
       id: app
       uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
       with:
-        app-id: ${{ inputs.app-id }}
+        client-id: ${{ inputs.client-id || inputs.app-id }}
         private-key: ${{ inputs.private-key }}
         owner: FAIRmorph
         repositories: ${{ inputs.repositories }}

@@ -77,7 +77,7 @@ jobs:
         if: steps.changed.outputs.followed == 'true'
         uses: ./actions/dispatch
         with:
-          app-id: ${{ secrets.AUTOMATION_APP_ID }}
+          client-id: ${{ secrets.AUTOMATION_APP_CLIENT_ID }}
           private-key: ${{ secrets.AUTOMATION_APP_PRIVATE_KEY }}
           repositories: fairmorph-engine,fairmorph-workbench,fairmorph-validations,fairmorph-specification
           event-type: github-updated
